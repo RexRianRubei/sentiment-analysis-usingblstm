@@ -75,3 +75,9 @@ model evaluation compared with a majority-class baseline (about 39.9%).
 
 Notebook by Kaggle user ireddragonicy, used without code changes:
 https://www.kaggle.com/code/ireddragonicy/sentiment-analysis-text-using-blstm
+
+## Reproduce
+
+Tested on Linux (linux-64). Run `pixi run reproduce`; the report is `results/report.html`.
+The notebook reads a Kaggle path, so link `data/raw/sentiment_analysis.csv` to
+`/kaggle/input/datasets/mdismielhossenabir/sentiment-analysis/` first.
