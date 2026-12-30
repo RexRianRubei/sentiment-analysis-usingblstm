@@ -6,12 +6,10 @@ rule all:
 
 rule report:
     input:
+        qmd="reports/report.qmd",
         notebook=config["notebook"],
         data=config["data"]
     output:
         config["report"]
-    params:
-        nb_copy="results/report.ipynb"
     shell:
-        "cp {input.notebook} {params.nb_copy} && "
-        "quarto render {params.nb_copy} --execute --to html -M embed-resources:true"
+        "quarto render {input.qmd} && mv reports/report.html {output}"

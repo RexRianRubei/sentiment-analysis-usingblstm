@@ -1,0 +1,146 @@
+---
+title: "Sentiment classification of social media text with a BiLSTM"
+author: "Muhammad Fahriansah"
+format:
+  html:
+    toc: true
+    embed-resources: true
+    include-in-header:
+      text: |
+        <style>main img { max-width: 100%; height: auto; }</style>
+execute:
+  echo: false
+  warning: false
+---
+
+```{python}
+#| include: false
+import contextlib, io, json, platform, subprocess
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import pandas as pd
+
+root = next(p for p in [Path.cwd(), *Path.cwd().parents] if (p / "pixi.toml").exists())
+notebook = root / "notebooks" / "sentiment-analysis-text-using-blstm.ipynb"
+
+# Run the unchanged notebook code and keep its figures for this report.
+figs = []
+original_show = plt.show
+
+def keep_figures(*args, **kwargs):
+    figs.extend(plt.figure(n) for n in plt.get_fignums())
+    plt.close("all")
+
+plt.show = keep_figures
+nb = {}
+with contextlib.redirect_stdout(io.StringIO()):
+    for cell in json.loads(notebook.read_text(encoding="utf-8"))["cells"]:
+        if cell["cell_type"] == "code":
+            exec("".join(cell["source"]), nb)
+plt.show = original_show
+assert len(figs) == 7, f"expected 7 figures, got {len(figs)}"
+
+raw = pd.read_csv(nb["DATA_PATH"])
+report = nb["classification_report"](
+    nb["yi_test"], nb["y_pred"], target_names=nb["label_encoder"].classes_,
+    output_dict=True, zero_division=0)
+majority = pd.Series(nb["yi_train"]).mode()[0]
+baseline = (nb["yi_test"] == majority).mean()
+```
+
+## Question
+
+Can a bidirectional LSTM classify short social media texts as positive,
+neutral or negative? The notebook used here was written by Kaggle user
+ireddragonicy and is run without code changes.
+
+## Data
+
+The raw file has `{python} len(raw)` rows. After cleaning,
+`{python} len(nb["df"])` rows remain, split into
+`{python} len(nb["X_train"])` training, `{python} len(nb["X_val"])`
+validation and `{python} len(nb["X_test"])` test rows.
+
+```{python}
+#| label: fig-classes
+#| fig-cap: "Number of texts per sentiment class after cleaning."
+#| fig-alt: "Bar chart with one bar for each sentiment class; bar height is the number of texts."
+figs[0]
+```
+
+```{python}
+#| label: fig-length
+#| fig-cap: "Distribution of text length in words."
+#| fig-alt: "Histogram with a density curve; the horizontal axis is words per text."
+figs[1]
+```
+
+## Training
+
+```{python}
+#| label: fig-curves
+#| fig-cap: "Accuracy and loss per epoch for training and validation data."
+#| fig-alt: "Two line charts, accuracy and loss against epoch, each with a training line and a validation line."
+figs[2]
+```
+
+## Results
+
+Test accuracy is `{python} f"{report['accuracy']:.1%}"`. Always predicting the
+most common training class gives `{python} f"{baseline:.1%}"`.
+
+```{python}
+#| label: tbl-report
+#| tbl-cap: "Test set metrics per class and their averages."
+pd.DataFrame({k: v for k, v in report.items() if k != "accuracy"}).T.round(3)
+```
+
+```{python}
+#| label: fig-confusion
+#| fig-cap: "Confusion matrix on the test set (counts)."
+#| fig-alt: "Heatmap of true class against predicted class, showing the number of texts in each cell."
+figs[3]
+```
+
+```{python}
+#| label: fig-confusion-norm
+#| fig-cap: "Confusion matrix on the test set, normalised by true class."
+#| fig-alt: "Heatmap of true class against predicted class, showing the share of each true class."
+figs[4]
+```
+
+## Word clouds
+
+```{python}
+#| label: fig-cloud-all
+#| fig-cap: "Most frequent words in all cleaned texts."
+#| fig-alt: "Word cloud of the whole dataset; larger words occur more often."
+figs[5]
+```
+
+```{python}
+#| label: fig-cloud-class
+#| fig-cap: "Most frequent words per sentiment class."
+#| fig-alt: "Three word clouds side by side, for positive, negative and neutral texts."
+figs[6]
+```
+
+## Limitations
+
+The dataset is small, so scores depend strongly on the split. The notebook
+fits the tokenizer on all data before splitting, so information from the test
+set leaks into preprocessing.
+
+## Software versions
+
+```{python}
+#| label: tbl-versions
+#| tbl-cap: "Software used to render this report."
+import matplotlib, numpy, seaborn, sklearn, tensorflow, wordcloud
+versions = {"Python": platform.python_version(),
+            "Quarto": subprocess.check_output(["quarto", "--version"], text=True).strip()}
+for m in [numpy, pd, matplotlib, seaborn, sklearn, tensorflow, wordcloud]:
+    versions[m.__name__] = m.__version__
+pd.DataFrame(versions.items(), columns=["Software", "Version"])
+```
