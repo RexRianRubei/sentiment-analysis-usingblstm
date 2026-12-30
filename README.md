@@ -70,11 +70,6 @@ stored in this repository. Checksums are in `metadata/checksums.sha256`.
 - Data: MIT, as listed by its provider.
 - Notebook: belongs to its author, under the license shown on its Kaggle page.
 
-## Use of Generative AI
-
-Claude (Anthropic) was used to help with the setup steps, commands,
-workflow files and documentation.
-
 ## How to cite
 
 See `CITATION.cff`.
