@@ -31,6 +31,7 @@ RUN pixi shell-hook --environment ${ENV_NAME} --shell bash > /shell-hook.sh \
  && printf 'exec "$@"\n' >> /entrypoint.sh
 
 FROM ubuntu:24.04 AS production
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates
 ARG ENV_NAME=default
 LABEL org.opencontainers.image.description="Software environment '${ENV_NAME}' of this project, built from pixi.lock"
 # The environment must keep the same path (prefix) as in the build stage:
