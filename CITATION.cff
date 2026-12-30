@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use this work, please cite it as below."
 title: "Sentiment Analysis Using BLSTM"
-abstract: "A reproducible analysis project for Sentiment Analysis Using BLSTM"
+abstract: "Reproducible version of a BLSTM sentiment classification notebook for social media text"
 type: software
 authors:
   - given-names: "Muhammad"
@@ -10,4 +10,4 @@ authors:
 repository-code: "https://github.com/RexRianRubei/sentiment-analysis-usingblstm"
 license: MIT
 version: 0.1.0
-date-released: "2026-12-29"
+date-released: "2026-12-30"
