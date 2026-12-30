@@ -1,0 +1,17 @@
+configfile: "config/config.yaml"
+
+rule all:
+    input:
+        config["report"]
+
+rule report:
+    input:
+        notebook=config["notebook"],
+        data=config["data"]
+    output:
+        config["report"]
+    params:
+        nb_copy="results/report.ipynb"
+    shell:
+        "cp {input.notebook} {params.nb_copy} && "
+        "quarto render {params.nb_copy} --execute --to html -M embed-resources:true"
