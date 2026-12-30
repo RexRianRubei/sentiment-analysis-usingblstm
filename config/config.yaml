@@ -1,0 +1,3 @@
+notebook: notebooks/sentiment-analysis-text-using-blstm.ipynb
+data: data/raw/sentiment_analysis.csv
+report: results/report.html

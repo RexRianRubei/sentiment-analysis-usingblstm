@@ -23,11 +23,12 @@ tensorflow = ">=2.21.0,<3"
 wordcloud = ">=1.9.6,<2"
 nbconvert = ">=7.18.0,<8"
 kaggle = ">=2.2.6,<3"
+snakemake = ">=9.24.0,<10"
 
 [tasks]
 check = { cmd = "python --version && quarto --version", description = "Check that the tools work" }
 # `reproduce` must rebuild every result from the raw data with one command.
 # The lessons replace this placeholder with real steps.
 download = "bash -c 'sha256sum -c metadata/checksums.sha256 || (kaggle datasets download -d mdismielhossenabir/sentiment-analysis -p data/raw --unzip && sha256sum -c metadata/checksums.sha256)'"
-reproduce = [{ task = "report" }]
-report = { cmd = "mkdir -p results && cp notebooks/sentiment-analysis-text-using-blstm.ipynb results/report.ipynb && quarto render results/report.ipynb --execute --to html -M embed-resources:true", depends-on = ["download"] }
+workflow = { cmd = "snakemake --cores 1", depends-on = ["download"] }
+reproduce = [{ task = "workflow" }]
